@@ -1,0 +1,136 @@
+[gd_scene load_steps=13 format=3 uid="uid://cydtcrju0xeao"]
+
+[ext_resource type="Script" uid="uid://df6isongteylk" path="res://raycast_car.gd" id="1_fjarv"]
+[ext_resource type="Script" uid="uid://baxdfkalqm6ew" path="res://raycast_wheel.gd" id="2_q7nv8"]
+[ext_resource type="Script" uid="uid://ctxh3c8n1a18u" path="res://camera_move_3d.gd" id="2_yi6on"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ilu3u"]
+albedo_color = Color(0, 1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fjarv"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ilu3u"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ilu3u"]
+
+[sub_resource type="Curve" id="Curve_q7nv8"]
+_data = [Vector2(0.004111, 0.304252), 0.0, 0.0, 0, 0, Vector2(0.311408, 1), 0.0, 0.0, 0, 0, Vector2(0.622816, 0.86095), 0.0, 0.0, 0, 0, Vector2(1, 0.111494), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="TorusMesh" id="TorusMesh_fjarv"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fjarv"]
+albedo_color = Color(0.355314, 0.355314, 0.355314, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ilu3u"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ilu3u"]
+data = PackedVector3Array(1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, -1, 0, -1, 1, 0, -1)
+
+[node name="Node3D" type="Node3D"]
+
+[node name="RaycastCar" type="RigidBody3D" parent="." node_paths=PackedStringArray("wheels")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
+mass = 5.0
+script = ExtResource("1_fjarv")
+wheels = [NodePath("WheelFL"), NodePath("WheelRL"), NodePath("WheelFR"), NodePath("WheelRR")]
+acceleration = 20.0
+friction = null
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RaycastCar"]
+transform = Transform3D(2, 0, 0, 0, 0.5, 0, 0, 0, 4, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_ilu3u")
+mesh = SubResource("BoxMesh_fjarv")
+skeleton = NodePath("../..")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RaycastCar/MeshInstance3D"]
+transform = Transform3D(0.560105, 0, 0, 0, 1, 0, 0, 0, 0.388717, 0, 0.903, -0.220716)
+mesh = SubResource("BoxMesh_ilu3u")
+
+[node name="Car_CollisionShape3D" type="CollisionShape3D" parent="RaycastCar"]
+transform = Transform3D(2.00778, 0, 0, 0, 0.501945, 0, 0, 0, 4.01556, 0, 0, 0)
+shape = SubResource("BoxShape3D_ilu3u")
+
+[node name="WheelFL" type="RayCast3D" parent="RaycastCar" node_paths=PackedStringArray("car_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, -1.3)
+script = ExtResource("2_q7nv8")
+car_body = NodePath("..")
+spring_damping = 10.0
+accel_curve = SubResource("Curve_q7nv8")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RaycastCar/WheelFL"]
+transform = Transform3D(-2.18557e-08, -0.5, 0, 0.5, -2.18557e-08, 0, 0, 0, 0.5, 0, -0.5, 0)
+mesh = SubResource("TorusMesh_fjarv")
+
+[node name="WheelRL" type="RayCast3D" parent="RaycastCar" node_paths=PackedStringArray("car_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 1.3)
+script = ExtResource("2_q7nv8")
+car_body = NodePath("..")
+spring_damping = 10.0
+is_motor = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RaycastCar/WheelRL"]
+transform = Transform3D(-2.18557e-08, -0.5, 0, 0.5, -2.18557e-08, 0, 0, 0, 0.5, 0, -0.5, 0)
+mesh = SubResource("TorusMesh_fjarv")
+skeleton = NodePath("../../WheelFL")
+
+[node name="WheelFR" type="RayCast3D" parent="RaycastCar" node_paths=PackedStringArray("car_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, -1.3)
+script = ExtResource("2_q7nv8")
+car_body = NodePath("..")
+spring_damping = 10.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RaycastCar/WheelFR"]
+transform = Transform3D(-2.18557e-08, -0.5, 0, 0.5, -2.18557e-08, 0, 0, 0, 0.5, 0, -0.5, 0)
+mesh = SubResource("TorusMesh_fjarv")
+skeleton = NodePath("../../WheelFL")
+
+[node name="WheelRR" type="RayCast3D" parent="RaycastCar" node_paths=PackedStringArray("car_body")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, 1.3)
+script = ExtResource("2_q7nv8")
+car_body = NodePath("..")
+spring_damping = 10.0
+is_motor = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RaycastCar/WheelRR"]
+transform = Transform3D(-2.18557e-08, -0.5, 0, 0.5, -2.18557e-08, 0, 0, 0, 0.5, 0, -0.5, 0)
+mesh = SubResource("TorusMesh_fjarv")
+skeleton = NodePath("../../WheelFL")
+
+[node name="CameraPivot" type="Node3D" parent="RaycastCar"]
+transform = Transform3D(0.00459021, 0, -0.999989, 0, 1, 0, 0.999989, 0, 0.00459021, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="RaycastCar/CameraPivot" node_paths=PackedStringArray("pivot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36981, 0.922417, 4.22936)
+script = ExtResource("2_yi6on")
+pivot = NodePath("..")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.591929, 0.80599, 0, -0.80599, 0.591929, 0, 0, 0)
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="FloorStaticBody3D" type="StaticBody3D" parent="Terrain"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain/FloorStaticBody3D"]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, -0.859159, 0)
+material_override = SubResource("StandardMaterial3D_fjarv")
+mesh = SubResource("PlaneMesh_ilu3u")
+skeleton = NodePath("../../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/FloorStaticBody3D"]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, -0.859159, 0)
+shape = SubResource("ConcavePolygonShape3D_ilu3u")
+
+[node name="FloorStaticBody3D2" type="StaticBody3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 0.97907, -0.203522, 0, 0.203522, 0.97907, 0, 0, -16.8738)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain/FloorStaticBody3D2"]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, -0.859159, 0)
+material_override = SubResource("StandardMaterial3D_fjarv")
+mesh = SubResource("PlaneMesh_ilu3u")
+skeleton = NodePath("../../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/FloorStaticBody3D2"]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, -0.859159, 0)
+shape = SubResource("ConcavePolygonShape3D_ilu3u")
